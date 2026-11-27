@@ -9,7 +9,7 @@ public class Food extends MenuItem {
 
     private final boolean vegetarian;
 
-    public Food(String id, String name, BigDecimal price, boolean vegetarian) {
+    Food(String id, String name, BigDecimal price, boolean vegetarian) {
         super(id, name, price);
         this.vegetarian = vegetarian;
     }

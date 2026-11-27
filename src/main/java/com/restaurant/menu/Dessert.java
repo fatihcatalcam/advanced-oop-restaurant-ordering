@@ -11,7 +11,7 @@ public class Dessert extends MenuItem {
 
     private final int calories;
 
-    public Dessert(String id, String name, BigDecimal price, int calories) {
+    Dessert(String id, String name, BigDecimal price, int calories) {
         super(id, name, price);
         if (calories < 0) {
             throw new InvalidMenuItemException("Dessert calories must not be negative, but was " + calories);

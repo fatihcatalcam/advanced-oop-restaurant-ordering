@@ -11,7 +11,7 @@ public class Drink extends MenuItem {
 
     private final int volumeMl;
 
-    public Drink(String id, String name, BigDecimal price, int volumeMl) {
+    Drink(String id, String name, BigDecimal price, int volumeMl) {
         super(id, name, price);
         if (volumeMl <= 0) {
             throw new InvalidMenuItemException("Drink volume must be greater than zero, but was " + volumeMl);
