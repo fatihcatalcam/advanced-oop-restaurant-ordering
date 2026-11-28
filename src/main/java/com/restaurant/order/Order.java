@@ -1,0 +1,88 @@
+package com.restaurant.order;
+
+import com.restaurant.customer.Customer;
+import com.restaurant.exception.InvalidOrderException;
+import com.restaurant.exception.InvalidQuantityException;
+import com.restaurant.exception.OrderItemNotFoundException;
+import com.restaurant.menu.MenuItem;
+
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A customer's order. Each menu item appears in at most one line; adding the same
+ * item again increases the quantity of that line.
+ */
+public class Order {
+
+    private static final BigDecimal ZERO_AMOUNT = new BigDecimal("0.00");
+
+    private final String id;
+    private final Customer customer;
+    private final Map<MenuItem, OrderItem> lines = new LinkedHashMap<>();
+
+    public Order(String id, Customer customer) {
+        if (id == null || id.isBlank()) {
+            throw new InvalidOrderException("Order id must not be blank");
+        }
+        if (customer == null) {
+            throw new InvalidOrderException("Order must have a customer");
+        }
+        this.id = id;
+        this.customer = customer;
+    }
+
+    /**
+     * Adds the given quantity of an item, or increases it if the item is already ordered.
+     */
+    public void addItem(MenuItem item, int quantity) {
+        OrderItem added = new OrderItem(item, quantity);
+        lines.merge(item, added, (current, extra) -> new OrderItem(item, current.quantity() + extra.quantity()));
+    }
+
+    /**
+     * Removes the given quantity of an item. The line disappears when its quantity reaches zero.
+     */
+    public void removeItem(MenuItem item, int quantity) {
+        OrderItem current = lines.get(item);
+        if (current == null) {
+            throw new OrderItemNotFoundException("Order " + id + " does not contain " + item);
+        }
+        if (quantity <= 0 || quantity > current.quantity()) {
+            throw new InvalidQuantityException("Cannot remove " + quantity + " of " + item
+                    + "; the order has " + current.quantity());
+        }
+        if (quantity == current.quantity()) {
+            lines.remove(item);
+        } else {
+            lines.put(item, new OrderItem(item, current.quantity() - quantity));
+        }
+    }
+
+    /**
+     * Returns the order lines as a read-only list, in the order the items were first added.
+     */
+    public List<OrderItem> getItems() {
+        return List.copyOf(lines.values());
+    }
+
+    public BigDecimal getTotal() {
+        return lines.values().stream()
+                .map(OrderItem::getLineTotal)
+                .reduce(ZERO_AMOUNT, BigDecimal::add);
+    }
+
+    public boolean isEmpty() {
+        return lines.isEmpty();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+}
