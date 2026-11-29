@@ -14,6 +14,9 @@ import java.util.Map;
 /**
  * A customer's order. Each menu item appears in at most one line; adding the same
  * item again increases the quantity of that line.
+ *
+ * <p>The order delegates every change to its current {@link OrderState}, so an order
+ * that is paid or cancelled rejects changes with an IllegalOrderStateException.
  */
 public class Order {
 
@@ -22,6 +25,7 @@ public class Order {
     private final String id;
     private final Customer customer;
     private final Map<MenuItem, OrderItem> lines = new LinkedHashMap<>();
+    private OrderState state = OpenState.INSTANCE;
 
     public Order(String id, Customer customer) {
         if (id == null || id.isBlank()) {
@@ -38,27 +42,32 @@ public class Order {
      * Adds the given quantity of an item, or increases it if the item is already ordered.
      */
     public void addItem(MenuItem item, int quantity) {
-        OrderItem added = new OrderItem(item, quantity);
-        lines.merge(item, added, (current, extra) -> new OrderItem(item, current.quantity() + extra.quantity()));
+        state.addItem(this, item, quantity);
     }
 
     /**
      * Removes the given quantity of an item. The line disappears when its quantity reaches zero.
      */
     public void removeItem(MenuItem item, int quantity) {
-        OrderItem current = lines.get(item);
-        if (current == null) {
-            throw new OrderItemNotFoundException("Order " + id + " does not contain " + item);
-        }
-        if (quantity <= 0 || quantity > current.quantity()) {
-            throw new InvalidQuantityException("Cannot remove " + quantity + " of " + item
-                    + "; the order has " + current.quantity());
-        }
-        if (quantity == current.quantity()) {
-            lines.remove(item);
-        } else {
-            lines.put(item, new OrderItem(item, current.quantity() - quantity));
-        }
+        state.removeItem(this, item, quantity);
+    }
+
+    /**
+     * Cancels an open order.
+     */
+    public void cancel() {
+        state.cancel(this);
+    }
+
+    /**
+     * Marks an open order as paid. Only the payment flow in this package calls it.
+     */
+    void markPaid() {
+        state.markPaid(this);
+    }
+
+    public OrderStatus getStatus() {
+        return state.status();
     }
 
     /**
@@ -84,5 +93,32 @@ public class Order {
 
     public Customer getCustomer() {
         return customer;
+    }
+
+    // Called by the states that allow the change.
+
+    void changeState(OrderState newState) {
+        state = newState;
+    }
+
+    void putItem(MenuItem item, int quantity) {
+        OrderItem added = new OrderItem(item, quantity);
+        lines.merge(item, added, (current, extra) -> new OrderItem(item, current.quantity() + extra.quantity()));
+    }
+
+    void takeItem(MenuItem item, int quantity) {
+        OrderItem current = lines.get(item);
+        if (current == null) {
+            throw new OrderItemNotFoundException("Order " + id + " does not contain " + item);
+        }
+        if (quantity <= 0 || quantity > current.quantity()) {
+            throw new InvalidQuantityException("Cannot remove " + quantity + " of " + item
+                    + "; the order has " + current.quantity());
+        }
+        if (quantity == current.quantity()) {
+            lines.remove(item);
+        } else {
+            lines.put(item, new OrderItem(item, current.quantity() - quantity));
+        }
     }
 }
