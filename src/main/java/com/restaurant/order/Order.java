@@ -2,11 +2,14 @@ package com.restaurant.order;
 
 import com.restaurant.customer.Customer;
 import com.restaurant.exception.InvalidOrderException;
+import com.restaurant.exception.InvalidPaymentException;
 import com.restaurant.exception.InvalidQuantityException;
 import com.restaurant.exception.OrderItemNotFoundException;
 import com.restaurant.menu.MenuItem;
+import com.restaurant.payment.PaymentMethod;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,10 +63,15 @@ public class Order {
     }
 
     /**
-     * Marks an open order as paid. Only the payment flow in this package calls it.
+     * Pays the order total with the given payment method and returns the receipt.
+     * Only an open order with at least one item can be paid; if the payment method
+     * rejects the payment, the order stays open.
      */
-    void markPaid() {
-        state.markPaid(this);
+    public Receipt pay(PaymentMethod method, LocalDate paymentDate) {
+        if (method == null) {
+            throw new InvalidPaymentException("Payment method must not be null");
+        }
+        return state.pay(this, method, paymentDate);
     }
 
     public OrderStatus getStatus() {

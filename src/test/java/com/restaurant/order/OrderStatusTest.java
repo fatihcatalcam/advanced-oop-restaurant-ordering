@@ -4,10 +4,12 @@ import com.restaurant.customer.Customer;
 import com.restaurant.exception.IllegalOrderStateException;
 import com.restaurant.menu.Food;
 import com.restaurant.menu.MenuItemFactory;
+import com.restaurant.payment.CashPayment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,8 +43,8 @@ class OrderStatusTest {
     }
 
     @Test
-    void markPaid_openOrder_becomesPaid() {
-        order.markPaid();
+    void pay_openOrder_becomesPaid() {
+        payInCash();
 
         assertEquals(OrderStatus.PAID, order.getStatus());
     }
@@ -77,37 +79,41 @@ class OrderStatusTest {
     }
 
     @Test
-    void markPaid_cancelledOrder_throwsIllegalOrderStateException() {
+    void pay_cancelledOrder_throwsIllegalOrderStateException() {
         order.cancel();
 
-        assertThrows(IllegalOrderStateException.class, () -> order.markPaid());
+        assertThrows(IllegalOrderStateException.class, () -> payInCash());
     }
 
     @Test
     void addItem_paidOrder_throwsIllegalOrderStateException() {
-        order.markPaid();
+        payInCash();
 
         assertThrows(IllegalOrderStateException.class, () -> order.addItem(burger, 1));
     }
 
     @Test
     void removeItem_paidOrder_throwsIllegalOrderStateException() {
-        order.markPaid();
+        payInCash();
 
         assertThrows(IllegalOrderStateException.class, () -> order.removeItem(burger, 1));
     }
 
     @Test
     void cancel_paidOrder_throwsIllegalOrderStateException() {
-        order.markPaid();
+        payInCash();
 
         assertThrows(IllegalOrderStateException.class, () -> order.cancel());
     }
 
     @Test
-    void markPaid_paidOrder_throwsIllegalOrderStateException() {
-        order.markPaid();
+    void pay_paidOrder_throwsIllegalOrderStateException() {
+        payInCash();
 
-        assertThrows(IllegalOrderStateException.class, () -> order.markPaid());
+        assertThrows(IllegalOrderStateException.class, () -> payInCash());
+    }
+
+    private void payInCash() {
+        order.pay(new CashPayment(new BigDecimal("500.00")), LocalDate.of(2026, 12, 1));
     }
 }

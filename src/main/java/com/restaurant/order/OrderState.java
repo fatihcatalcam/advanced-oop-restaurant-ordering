@@ -2,6 +2,9 @@ package com.restaurant.order;
 
 import com.restaurant.exception.IllegalOrderStateException;
 import com.restaurant.menu.MenuItem;
+import com.restaurant.payment.PaymentMethod;
+
+import java.time.LocalDate;
 
 /**
  * State pattern: what an order is allowed to do depends on its current state.
@@ -24,7 +27,7 @@ interface OrderState {
         throw rejected("cancel");
     }
 
-    default void markPaid(Order order) {
+    default Receipt pay(Order order, PaymentMethod method, LocalDate paymentDate) {
         throw rejected("pay");
     }
 
