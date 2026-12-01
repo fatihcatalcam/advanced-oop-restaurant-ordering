@@ -38,6 +38,11 @@ public class CreditCardPayment extends AbstractPaymentMethod {
         return NO_CHANGE;
     }
 
+    @Override
+    public String getDescription() {
+        return "Credit card " + getMaskedNumber();
+    }
+
     /**
      * Returns the card number with all but the last four digits hidden, for receipts.
      */

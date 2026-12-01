@@ -28,4 +28,9 @@ public class CashPayment extends AbstractPaymentMethod {
         }
         return cashGiven.subtract(amount);
     }
+
+    @Override
+    public String getDescription() {
+        return "Cash";
+    }
 }

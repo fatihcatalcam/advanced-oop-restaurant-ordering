@@ -14,4 +14,9 @@ public interface PaymentMethod {
      * to the customer. The date is passed in so the rules never depend on the system clock.
      */
     BigDecimal pay(BigDecimal amount, LocalDate paymentDate);
+
+    /**
+     * Returns how the payment is shown on a receipt, for example "Cash".
+     */
+    String getDescription();
 }

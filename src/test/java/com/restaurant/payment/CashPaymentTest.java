@@ -69,4 +69,9 @@ class CashPaymentTest {
 
         assertThrows(InvalidPaymentException.class, () -> cash.pay(new BigDecimal("50.00"), null));
     }
+
+    @Test
+    void getDescription_returnsCash() {
+        assertEquals("Cash", new CashPayment(new BigDecimal("100.00")).getDescription());
+    }
 }

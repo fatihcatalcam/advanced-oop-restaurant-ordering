@@ -59,4 +59,9 @@ class CreditCardPaymentTest {
     void getMaskedNumber_showsOnlyLastFourDigits() {
         assertEquals("**** **** **** 1111", card.getMaskedNumber());
     }
+
+    @Test
+    void getDescription_showsMaskedCardNumber() {
+        assertEquals("Credit card **** **** **** 1111", card.getDescription());
+    }
 }
