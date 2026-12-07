@@ -1,15 +1,19 @@
 package com.restaurant;
 
 import com.restaurant.customer.Customer;
+import com.restaurant.exception.InvalidOrderException;
 import com.restaurant.exception.OrderNotFoundException;
 import com.restaurant.menu.Menu;
 import com.restaurant.menu.MenuItem;
 import com.restaurant.order.Order;
+import com.restaurant.order.OrderListener;
 import com.restaurant.order.Receipt;
 import com.restaurant.payment.PaymentMethod;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -21,6 +25,7 @@ public class Restaurant {
 
     private final Menu menu = new Menu();
     private final Map<String, Order> ordersById = new HashMap<>();
+    private final List<OrderListener> listeners = new ArrayList<>();
     private int lastOrderNumber;
 
     public void addMenuItem(MenuItem item) {
@@ -35,6 +40,7 @@ public class Restaurant {
         int next = lastOrderNumber + 1;
         Order order = new Order("ORDER-" + next, customer);
         lastOrderNumber = next;
+        listeners.forEach(order::addListener);
         ordersById.put(order.getId(), order);
         return order;
     }
@@ -55,6 +61,18 @@ public class Restaurant {
     public void removeFromOrder(String orderId, String menuItemId, int quantity) {
         Order order = findOrder(orderId);
         order.removeItem(menu.findById(menuItemId), quantity);
+    }
+
+    /**
+     * Registers a listener on every order: the ones already open and every order
+     * opened from now on.
+     */
+    public void addOrderListener(OrderListener listener) {
+        if (listener == null) {
+            throw new InvalidOrderException("Order listener must not be null");
+        }
+        listeners.add(listener);
+        ordersById.values().forEach(order -> order.addListener(listener));
     }
 
     public void cancelOrder(String orderId) {

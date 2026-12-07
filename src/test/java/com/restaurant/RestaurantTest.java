@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -178,6 +179,32 @@ class RestaurantTest {
     void pay_unknownOrder_throwsOrderNotFoundException() {
         assertThrows(OrderNotFoundException.class,
                 () -> restaurant.pay("ORDER-99", new CashPayment(new BigDecimal("200.00")), PAY_DATE));
+    }
+
+    @Test
+    void addOrderListener_hearsAboutOrdersOpenedLater() {
+        List<String> events = new ArrayList<>();
+        restaurant.addOrderListener((order, status) -> events.add(order.getId() + " " + status));
+
+        restaurant.cancelOrder(restaurant.openOrder(CUSTOMER).getId());
+
+        assertEquals(List.of("ORDER-1 CANCELLED"), events);
+    }
+
+    @Test
+    void addOrderListener_hearsAboutOrdersOpenedBefore() {
+        String orderId = restaurant.openOrder(CUSTOMER).getId();
+        List<String> events = new ArrayList<>();
+        restaurant.addOrderListener((order, status) -> events.add(order.getId() + " " + status));
+
+        restaurant.cancelOrder(orderId);
+
+        assertEquals(List.of("ORDER-1 CANCELLED"), events);
+    }
+
+    @Test
+    void addOrderListener_null_throwsInvalidOrderException() {
+        assertThrows(InvalidOrderException.class, () -> restaurant.addOrderListener(null));
     }
 
     @Test
