@@ -10,6 +10,7 @@ import com.restaurant.payment.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import java.util.Map;
  *
  * <p>The order delegates every change to its current {@link OrderState}, so an order
  * that is paid or cancelled rejects changes with an IllegalOrderStateException.
+ * Registered {@link OrderListener}s are told about every status change (Observer).
  */
 public class Order {
 
@@ -29,6 +31,7 @@ public class Order {
     private final Customer customer;
     private final Map<MenuItem, OrderItem> lines = new LinkedHashMap<>();
     private OrderState state = OpenState.INSTANCE;
+    private final List<OrderListener> listeners = new ArrayList<>();
 
     public Order(String id, Customer customer) {
         if (id == null || id.isBlank()) {
@@ -74,6 +77,16 @@ public class Order {
         return state.pay(this, method, paymentDate);
     }
 
+    /**
+     * Registers a listener that is told about every later status change of this order.
+     */
+    public void addListener(OrderListener listener) {
+        if (listener == null) {
+            throw new InvalidOrderException("Order listener must not be null");
+        }
+        listeners.add(listener);
+    }
+
     public OrderStatus getStatus() {
         return state.status();
     }
@@ -107,6 +120,7 @@ public class Order {
 
     void changeState(OrderState newState) {
         state = newState;
+        listeners.forEach(listener -> listener.onStatusChanged(this, newState.status()));
     }
 
     void putItem(MenuItem item, int quantity) {
