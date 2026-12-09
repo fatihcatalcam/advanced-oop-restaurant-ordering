@@ -61,6 +61,30 @@ class RestaurantTest {
     }
 
     @Test
+    void getMenu_returnsItemsInAddedOrder() {
+        assertEquals(List.of(burger, lemonade), restaurant.getMenu());
+    }
+
+    @Test
+    void getMenu_returnedList_cannotBeModified() {
+        assertThrows(UnsupportedOperationException.class, () -> restaurant.getMenu().add(burger));
+    }
+
+    @Test
+    void getOrderTotal_sumsOrderLines() {
+        String orderId = restaurant.openOrder(CUSTOMER).getId();
+        restaurant.addToOrder(orderId, burger.getId(), 1);
+        restaurant.addToOrder(orderId, lemonade.getId(), 2);
+
+        assertEquals(new BigDecimal("191.00"), restaurant.getOrderTotal(orderId));
+    }
+
+    @Test
+    void getOrderTotal_unknownOrder_throwsOrderNotFoundException() {
+        assertThrows(OrderNotFoundException.class, () -> restaurant.getOrderTotal("ORDER-99"));
+    }
+
+    @Test
     void openOrder_givesOrderIdsInSequence() {
         Order first = restaurant.openOrder(CUSTOMER);
         Order second = restaurant.openOrder(CUSTOMER);

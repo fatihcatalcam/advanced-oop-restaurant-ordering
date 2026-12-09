@@ -31,6 +31,8 @@ restaurant.addOrderListener((order, status) -> kitchenScreen.show(order, status)
 Order order = restaurant.openOrder(new Customer("C1", "Ayşe Yılmaz")); // id ORDER-1
 restaurant.addToOrder(order.getId(), "FOOD-1", 1);
 restaurant.addToOrder(order.getId(), "DRINK-1", 2);
+restaurant.getMenu();                   // [Burger (120.00), Lemonade (35.50)]
+restaurant.getOrderTotal(order.getId()); // 191.00
 
 Receipt receipt = restaurant.pay(order.getId(),
         new CashPayment(new BigDecimal("200.00")), LocalDate.of(2026, 12, 9));

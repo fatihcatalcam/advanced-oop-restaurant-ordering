@@ -10,6 +10,7 @@ import com.restaurant.order.OrderListener;
 import com.restaurant.order.Receipt;
 import com.restaurant.payment.PaymentMethod;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,6 +31,17 @@ public class Restaurant {
 
     public void addMenuItem(MenuItem item) {
         menu.add(item);
+    }
+
+    /**
+     * Returns the menu items as a read-only list, in the order they were added.
+     */
+    public List<MenuItem> getMenu() {
+        return menu.getItems();
+    }
+
+    public BigDecimal getOrderTotal(String orderId) {
+        return findOrder(orderId).getTotal();
     }
 
     /**

@@ -15,10 +15,12 @@ classDiagram
         -List~OrderListener~ listeners
         -int lastOrderNumber
         +addMenuItem(MenuItem item)
+        +getMenu() List~MenuItem~
         +openOrder(Customer customer) Order
         +findOrder(String orderId) Order
         +addToOrder(String orderId, String menuItemId, int quantity)
         +removeFromOrder(String orderId, String menuItemId, int quantity)
+        +getOrderTotal(String orderId) BigDecimal
         +addOrderListener(OrderListener listener)
         +cancelOrder(String orderId)
         +pay(String orderId, PaymentMethod method, LocalDate paymentDate) Receipt
