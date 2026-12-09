@@ -70,6 +70,21 @@ class OrderPaymentTest {
     }
 
     @Test
+    void pay_receiptItems_cannotBeModified() {
+        Receipt receipt = order.pay(new CashPayment(new BigDecimal("200.00")), PAY_DATE);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> receipt.items().add(new OrderItem(burger, 1)));
+    }
+
+    @Test
+    void pay_withExactCash_receiptShowsZeroChange() {
+        Receipt receipt = order.pay(new CashPayment(new BigDecimal("155.50")), PAY_DATE);
+
+        assertEquals(new BigDecimal("0.00"), receipt.change());
+    }
+
+    @Test
     void pay_byCard_receiptShowsMaskedCardNumber() {
         CreditCardPayment card = new CreditCardPayment("4111111111111111", YearMonth.of(2027, 3));
 

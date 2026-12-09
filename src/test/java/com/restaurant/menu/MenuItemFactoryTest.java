@@ -89,4 +89,20 @@ class MenuItemFactoryTest {
 
         assertEquals("DESSERT-1", dessert.getId());
     }
+
+    @Test
+    void createDessert_withNegativeCalories_throwsInvalidMenuItemException() {
+        assertThrows(InvalidMenuItemException.class,
+                () -> factory.createDessert("Baklava", PRICE, -1));
+    }
+
+    @Test
+    void createDessert_withZeroCalories_isAllowed() {
+        assertEquals(0, factory.createDessert("Sugar-free jelly", PRICE, 0).getCalories());
+    }
+
+    @Test
+    void createDrink_withSmallestVolume_isAllowed() {
+        assertEquals(1, factory.createDrink("Espresso shot", PRICE, 1).getVolumeMl());
+    }
 }

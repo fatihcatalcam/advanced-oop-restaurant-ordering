@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -142,5 +143,22 @@ class OrderTest {
         order.removeItem(burger, 1);
 
         assertTrue(order.isEmpty());
+    }
+
+    @Test
+    void isEmpty_newOrder_isTrue() {
+        assertTrue(order.isEmpty());
+    }
+
+    @Test
+    void isEmpty_withItems_isFalse() {
+        order.addItem(burger, 1);
+
+        assertFalse(order.isEmpty());
+    }
+
+    @Test
+    void create_keepsIdAndCustomer() {
+        assertEquals(List.of("ORDER-1", CUSTOMER), List.of(order.getId(), order.getCustomer()));
     }
 }

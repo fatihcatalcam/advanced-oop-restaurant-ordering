@@ -34,4 +34,9 @@ class OrderItemTest {
 
         assertEquals(new BigDecimal("136.50"), line.getLineTotal());
     }
+
+    @Test
+    void create_withQuantityOne_isAllowed() {
+        assertEquals(1, new OrderItem(burger, 1).quantity());
+    }
 }

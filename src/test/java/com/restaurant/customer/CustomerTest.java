@@ -35,4 +35,21 @@ class CustomerTest {
     void equals_customersWithDifferentIds_areNotEqual() {
         assertNotEquals(new Customer("C1", "Ayşe Yılmaz"), new Customer("C2", "Ayşe Yılmaz"));
     }
+
+    @Test
+    void create_keepsIdAndName() {
+        Customer customer = new Customer("C1", "Ayşe Yılmaz");
+
+        assertEquals("C1 Ayşe Yılmaz", customer.getId() + " " + customer.getName());
+    }
+
+    @Test
+    void hashCode_customersWithSameId_areEqual() {
+        assertEquals(new Customer("C1", "Ayşe Yılmaz").hashCode(), new Customer("C1", "Ayşe Demir").hashCode());
+    }
+
+    @Test
+    void toString_returnsName() {
+        assertEquals("Ayşe Yılmaz", new Customer("C1", "Ayşe Yılmaz").toString());
+    }
 }

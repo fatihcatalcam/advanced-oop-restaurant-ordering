@@ -64,4 +64,22 @@ class MenuItemTest {
 
         assertNotEquals(first, second);
     }
+
+    @Test
+    void hashCode_itemsWithSameId_areEqual() {
+        MenuItem first = new Food("F1", "Burger", PRICE, false);
+        MenuItem second = new Food("F1", "Cheeseburger", new BigDecimal("140.00"), false);
+
+        assertEquals(first.hashCode(), second.hashCode());
+    }
+
+    @Test
+    void toString_showsNameAndPrice() {
+        assertEquals("Burger (120.00)", new Food("F1", "Burger", PRICE, false).toString());
+    }
+
+    @Test
+    void create_withSmallestPositivePrice_isAllowed() {
+        assertEquals(new BigDecimal("0.01"), new Food("F1", "Water", new BigDecimal("0.01"), false).getPrice());
+    }
 }

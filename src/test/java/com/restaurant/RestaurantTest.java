@@ -56,6 +56,11 @@ class RestaurantTest {
     }
 
     @Test
+    void addMenuItem_null_throwsInvalidMenuItemException() {
+        assertThrows(InvalidMenuItemException.class, () -> restaurant.addMenuItem(null));
+    }
+
+    @Test
     void openOrder_givesOrderIdsInSequence() {
         Order first = restaurant.openOrder(CUSTOMER);
         Order second = restaurant.openOrder(CUSTOMER);
@@ -92,6 +97,20 @@ class RestaurantTest {
     @Test
     void findOrder_unknownId_throwsOrderNotFoundException() {
         assertThrows(OrderNotFoundException.class, () -> restaurant.findOrder("ORDER-99"));
+    }
+
+    @Test
+    void findOrder_null_throwsOrderNotFoundException() {
+        assertThrows(OrderNotFoundException.class, () -> restaurant.findOrder(null));
+    }
+
+    @Test
+    void addToOrder_cancelledOrder_throwsIllegalOrderStateException() {
+        String orderId = restaurant.openOrder(CUSTOMER).getId();
+        restaurant.cancelOrder(orderId);
+
+        assertThrows(IllegalOrderStateException.class,
+                () -> restaurant.addToOrder(orderId, burger.getId(), 1));
     }
 
     @Test
